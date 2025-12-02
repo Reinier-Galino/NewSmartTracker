@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart: Financial Tracker for Retail Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="script.js"></script>
+</head>
+<body>
+<div class="app" id = admin>
+<aside class="sidebar">
+<div>
+<div class="brand">
+<div class="logo">TS</div>
+<div class="brand-text">
+<h1>TrackSmart</h1>
+<p>Retail Financial Tracker</p>
+</div>
+</div>
+<nav class="nav">
+<a href="#" data-nav="Admin" class="active"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</a>
+<a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</nav>
+</div>
+<footer>&copy; 2025 TrackSmart. All rights reserved.</footer>
+</aside>
+<main class="main">
+<i class="fas fa-bars" id="menuToggle" style="font-size:24px;cursor:pointer;display:none;"></i>
+<section data-page="Admin" class="admin-dashboard">
+<div class="header"><h2>Admin Dashboard</h2></div>
+<div class="card full-width">
+<h4><i class="fas fa-users"></i> User Accounts</h4>
+<div class="table-container">
+<table id="adminUsersTable">
+<thead><tr><th>Username</th><th>Email</th><th>Encrypted Password</th><th>Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div style="display:flex;gap:12px;margin-top:16px;">
+<button class="btn" id="deleteSelected">Delete Selected</button>
+<button class="btn" id="viewAccount">View Account</button>
+</div>
+</div>
+</section>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+<script>
+    // admin dashboard
+function renderAdminDashboard() {
+    const tbody = document.querySelector('#adminUsersTable tbody');
+    tbody.innerHTML = '';
+    users.forEach((user, index) => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${user.username}</td>
+                <td>${user.email}</td>
+                <td>${user.password}</td>
+                <td><input type="checkbox" class="userCheckbox" data-index="${index}"></td>
+            </tr>`;
+    });
+}
+
+// admin actions
+document.getElementById('deleteSelected').addEventListener('click', () => {
+    const checkboxes = document.querySelectorAll('.userCheckbox:checked');
+    const indices = Array.from(checkboxes).map(cb => parseInt(cb.getAttribute('data-index')));
+    users = users.filter((_, index) => !indices.includes(index));
+    localStorage.setItem('users', JSON.stringify(users));
+    renderAdminDashboard();
+});
+
+document.getElementById('viewAccount').addEventListener('click', () => {
+    const checkboxes = document.querySelectorAll('.userCheckbox:checked');
+    if (checkboxes.length !== 1) return alert('Select one user');
+    const index = parseInt(checkboxes[0].getAttribute('data-index'));
+    const user = users[index];
+    alert(`Username: ${user.username}\nEmail: ${user.email}\nPassword: ${user.password}`);
+});
+
+document.getElementById('logoutBtn').addEventListener('click', function() {
+            window.location.href = 'login form.html'; 
+        });
+</script>

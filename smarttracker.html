@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart: Financial Tracker for Retail Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js" >
+    Chart.defaults.responsive = true;
+    Chart.defaults.maintainAspectRatio = false;
+</script>
+<style>
+    body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#f1f5f9;line-height:1.6;margin:0;padding:0;}
+    .app{display:grid;grid-template-columns:280px 1fr;gap:24px;height:100vh;padding:24px;}
+    .sidebar{background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);border-radius:12px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 32px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:white;box-shadow:0 4px 12px rgba(124,58,237,0.3);}
+    .brand-text h1{font-size:18px;font-weight:700;margin-bottom:4px;}
+    .brand-text p{font-size:12px;color:#94a3b8;}
+    .nav{display:flex;flex-direction:column;gap:8px;}
+    .nav a{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:8px;color:#94a3b8;text-decoration:none;font-weight:500;transition:all 0.3s ease;}
+    .nav a:hover,.nav a.active{background:rgba(255,255,255,0.1);color:#f1f5f9;transform:translateX(4px);}
+    .nav a i{width:20px;}
+    .sidebar footer{font-size:12px;color:#94a3b8;text-align:center;}
+    .main{display:flex;flex-direction:column;gap:24px;overflow:hidden;}
+    .header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;}
+    .header h2{font-size:28px;font-weight:700;padding:0;margin-top:0;margin-bottom: 10px;}
+    .header .actions{display:flex;gap:12px;}
+    .btn{padding:10px 16px;border:none;border-radius:8px;background:#7c3aed;color:white;font-weight:500;cursor:pointer;transition:all 0.3s ease;display:flex;align-items:center;gap:8px;}
+    .inputField {
+        padding: 12px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(10px);
+        color: #f1f5f9;
+        font-size: 14px;
+        font-weight: 700;
+        width: 100%;
+        max-width: 1080px;
+        outline: none;
+        transition: all 0.3s ease;
+        font-family:'Inter',sans-serif;
+    }
+
+    .inputField::placeholder {color: #94a3b8;}
+    .inputField:focus {border-color: #7c3aed;background: rgba(124, 58, 237, 0.15);box-shadow: 0 0 10px rgba(124, 58, 237, 0.4);}
+    .center-btn {display: flex;justify-content: center;margin-top: 10px;}
+    .btn{font-family:'Inter',sans-serif;font-size: 14px;font-weight: 700;}
+    .btn:hover{background:#6d28d9;transform:translateY(-2px);}
+    .card{background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);border-radius:12px;padding:24px;box-shadow:0 8px 32px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);transition:all 0.3s ease;}
+    .card h4{font-size:16px;font-weight:600;color:#94a3b8;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    .card h4 i{color:#7c3aed;}
+    .card canvas {
+        width: 100% !important;
+        height: 100% !important;
+        max-height: 300px; 
+        object-fit: contain;
+    }
+
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+    .grid .card {
+        max-height: 390px;
+    }
+
+    .full-width{grid-column:1/-1;}
+    table{width:100%;border-collapse:collapse;margin-top:16px;}
+    th,td{padding:12px 16px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.1);}
+    th{font-weight:600;color:#94a3b8;background:rgba(255,255,255,0.1);}
+    .table-container {
+        max-height: 570px;       
+        overflow-y: auto;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 8px;
+        margin-top: 16px;
+    }
+    .table-container::-webkit-scrollbar { width: 8px; }
+    .table-container::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 8px; }
+    .table-container::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.6); border-radius: 8px; }
+    .table-container::-webkit-scrollbar-thumb:hover { background: rgba(124,58,237,0.9); }
+    .table-container { scrollbar-width: thin; scrollbar-color: rgba(124,58,237,0.6) rgba(255,255,255,0.05); }
+
+    tbody tr:hover{background:rgba(255,255,255,0.1);}
+    #profitChart {width: 100% !important;height: 100% !important;}
+    [data-page="analytics"] .card {display: flex;flex-direction: column;}
+    [data-page="analytics"] .card canvas {flex: 1;}
+    #analyticsCard {height: calc(97vh - 250px); max-height: 97vh; overflow: hidden;}
+    .loading{display:flex;justify-content:center;align-items:center;height:200px;color:#94a3b8;}
+    .prediction-card{background:linear-gradient(135deg,#10b981,#7c3aed);color:white;}
+    .prediction-card h4{color:rgba(255,255,255,0.9);}
+    [data-page]{display:none;animation:fadeIn 0.5s ease;}
+    [data-page].active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+    @media (max-width: 1024px) {
+        .app {
+            grid-template-columns: 220px 1fr;
+            padding: 16px;
+        }
+
+        .inputField {
+            width: 100% !important;
+        }
+
+        .grid {
+            grid-template-columns: 1fr;
+        }
+
+        #analyticsCard {
+            height: auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .app {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            position: fixed;
+            height: 100vh;
+            width: 240px;
+            left: -260px;
+            top: 0;
+            padding-top: 20px;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .sidebar.show {
+            left: 0;
+        }
+
+        .main {
+            padding: 10px;
+        }
+
+        .header h2 {
+            font-size: 22px;
+        }
+
+        .grid {
+            grid-template-columns: 1fr;
+        }
+
+        .inputField {
+            width: 100% !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .header h2 {
+            font-size: 18px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .card {
+            padding: 16px;
+        }
+
+        table th, table td {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+    }
+    @media (max-width: 768px) {
+        #menuToggle { 
+            display: block;
+        }
+    }
+    @media (max-width: 600px) {
+        table {
+            display: block;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div>
+<div class="brand">
+<div class="logo">TS</div>
+<div class="brand-text">
+<h1>TrackSmart</h1>
+<p>Retail Financial Tracker</p>
+</div>
+</div>
+<nav class="nav">
+<a href="#" data-nav="dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+<a href="#" data-nav="transactions"><i class="fas fa-exchange-alt"></i> Transactions</a>
+<a href="#" data-nav="products"><i class="fas fa-box"></i> Products</a>
+<a href="#" data-nav="analytics"><i class="fas fa-chart-line"></i> Analytics</a>
+<a href="#" data-nav="predictions"><i class="fas fa-brain"></i> Predictions</a>
+<a href="#" data-nav="input"><i class="fas fa-plus"></i> Input Data</a>
+<a href="#" data-nav="settings"><i class="fas fa-cog"></i> Settings</a>
+<a href="#" data-nav="about"><i class="fas fa-info-circle"></i> About</a>
+<a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</nav>
+</div>
+<footer>&copy; 2025 TrackSmart. All rights reserved.</footer>
+</aside>
+<main class="main">
+<i class="fas fa-bars" id="menuToggle" style="font-size:24px;cursor:pointer;display:none;"></i>
+<section data-page="dashboard" class="active">
+<div class="header">
+<h2>Dashboard Overview</h2>
+<div class="actions">
+<button class="btn" id="refreshData"><i class="fas fa-sync"></i> Refresh</button>
+</div>
+</div>
+<div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;">
+    <div>
+        <label>From:</label>
+        <input type="date" id="dashFrom" class="inputField" style="width:160px;">
+    </div>
+    <div>
+        <label>To:</label>
+        <input type="date" id="dashTo" class="inputField" style="width:160px;">
+    </div>
+    <div class="center-btn">
+        <button class="btn" id="dashFilterBtn">Filter</button>
+    </div>
+</div>
+<div class="grid">
+<div class="card">
+<h4><i class="fas fa-chart-line"></i> Sales Overview</h4>
+<canvas id="salesChart"></canvas>
+</div>
+<div class="card">
+<h4><i class="fas fa-pie-chart"></i> Top Categories</h4>
+<canvas id="categoryChart" height="300"></canvas>
+</div>
+<div class="card full-width" style = "height: 150px;">
+<h4><i class="fas fa-dollar-sign"></i> Key Metrics</h4>
+<div style="display:flex;gap:20px;justify-content:space-around;">
+<div style="text-align:center;">
+<h3 id="totalSales">₱0</h3><p>Total Sales</p></div>
+<div style="text-align:center;">
+<h3 id="totalProfit">₱0</h3><p>Gross Profit</p></div>
+<div style="text-align:center;">
+<h3 id="profitMargin">0%</h3><p>Profit Margin</p></div>
+</div>
+</div>
+</div>
+</section>
+<section data-page="transactions">
+<div class="header"><h2>Transactions</h2></div>
+<div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;">
+    <div>
+        <label>From:</label>
+        <input type="date" id="txFrom" class="inputField" style="width:160px;">
+    </div>
+    <div>
+        <label>To:</label>
+        <input type="date" id="txTo" class="inputField" style="width:160px;">
+    </div>
+    <button class="btn" id="txFilterBtn">Filter</button>
+    <button class="btn" id="txClearBtn">Clear</button>
+</div>
+<div class="card full-width">
+<h4><i class="fas fa-list"></i> Transaction List</h4>
+<div class = "table-container" style = "height: 500px;">
+<table id="txTable">
+<thead><tr><th>Date</th><th>Product</th><th>Category</th><th>Quantity</th><th>Price</th><th>Sales</th><th>Delete</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+<section data-page="products">
+<div class="header"><h2>Products</h2></div>
+<div class="card full-width">
+<h4><i class="fas fa-boxes"></i> Product Inventory</h4>
+<div class = "table-container">
+<table id="productsTable">
+<thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Total Sales</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+<section data-page="analytics" >
+<div class="header"><h2>Analytics</h2></div>
+<div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;">
+    <div>
+        <label for="fromMonth">From:</label>
+        <select id="fromMonth" class="inputField" style="width:120px; color:#f1f5f9;background-color: #1e293b;">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+        </select>
+    </div>
+    <div>
+        <label for="fromYear">Year:</label>
+        <input type="number" id="fromYear" class="inputField" style="width:80px;" min="2000" max="2100" value="2025">
+    </div>
+    <div>
+        <label for="toMonth">To:</label>
+        <select id="toMonth" class="inputField" style="width:120px;color:#f1f5f9;background-color: #1e293b;">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+        </select>
+    </div>
+    <div>
+        <label for="toYear">Year:</label>
+        <input type="number" id="toYear" class="inputField" style="width:80px;" min="2000" max="2100" value="2025">
+    </div>
+    <div class="center-btn">
+        <button class="btn" id="filterRange">Filter</button>
+    </div>
+</div>
+
+<div class="grid">
+<div class="card full-width" id="analyticsCard">
+<h4><i class="fas fa-chart-bar" ></i> Profit Insights</h4>
+<canvas id="profitChart" style = "height: 530px;"></canvas>
+</div>
+</div>
+</section>
+<section data-page="predictions">
+<div class="header"><h2>Predictions</h2></div>
+<div class="grid">
+<div class="card prediction-card">
+<h4><i class="fas fa-brain"></i> Future Sales Forecast</h4>
+<canvas id="predictionChart"></canvas>
+</div>
+<div class="card">
+<h4><i class="fas fa-calculator"></i> Expense Prediction</h4>
+<div style="text-align:center;margin-top:20px;">
+<h3 id="predictedExpense">₱0</h3><p style="color: white;">Next Month</p>
+</div>
+</div>
+</div>
+</section>
+<section data-page="input">
+  <div class="header"><h2>Input Transaction</h2></div>
+  <div class="card full-width">
+    <h4><i class="fas fa-plus"></i> Add Transaction</h4>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px;">
+      <input type="date" id="inputDate" class="inputField">
+      <input type="text" id="inputProduct" placeholder="Product Name" class="inputField">
+      <input type="text" id="inputCategory" placeholder="Category" class="inputField">
+      <input type="number" id="inputQuantity" placeholder="Quantity" class="inputField" min="1">
+      <input type="number" id="inputPrice" placeholder="Price" class="inputField" min="0">
+      <div class="center-btn">
+        <button type="button" class="btn" id="addTransaction">
+          <i class="fas fa-plus"></i> Add Transaction
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-page="settings">
+<div class="header"><h2>Settings</h2></div>
+<div class="card">
+<h4><i class="fas fa-tools"></i> Options</h4>
+<div style="display:flex;gap:12px;flex-wrap:wrap;">
+<button class="btn" id="exportCsv"><i class="fas fa-download"></i> Export Data</button>
+<button class="btn" id="refreshDataSettings"><i class="fas fa-sync"></i> Refresh Data</button>
+</div>
+</div>
+</section>
+<section data-page="about">
+<div class="header"><h2>About TrackSmart</h2></div>
+<div class="card">
+<h4>Project Overview</h4>
+<p>TrackSmart helps retail stores manage and understand their finances efficiently. It shows sales and profit details through clear charts and graphs. It also predicts future sales and expenses, helping owners plan and make informed decisions.</p>
+<h4>Project Description</h4>
+<p>This is a web-based financial management system that monitors and analyzes a store’s financial activities, combining data on sales, expenses, and profits into one accessible platform. Through data visualization tools, users can understand trends and improve business decisions.</p>
+<h4>How to Use</h4>
+<ul>
+<li>Go to <b>Input Data</b> to add transactions (with date, product, category, quantity, and price).</li>
+<li>View <b>Dashboard</b> for total sales, profit, and charts.</li>
+<li>Check <b>Transactions</b> and <b>Products</b> for organized records.</li>
+<li>See <b>Analytics</b> for profit analysis and <b>Predictions</b> for future estimates.</li>
+<li>Use <b>Settings</b> to refresh or export your data.</li>
+</ul>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+// nav
+const navLinks=document.querySelectorAll('.nav a');
+const pages=document.querySelectorAll('[data-page]');
+navLinks.forEach(link=>link.addEventListener('click',e=>{e.preventDefault();navLinks.forEach(l=>l.classList.remove('active'));link.classList.add('active');const target=link.getAttribute('data-nav');pages.forEach(p=>p.classList.remove('active'));document.querySelector(`[data-page="${target}"]`).classList.add('active');}));
+
+ document.getElementById("menuToggle").addEventListener("click", () => {
+    document.querySelector(".sidebar").classList.toggle("show");
+});
+
+document.getElementById('logoutBtn').addEventListener('click', function() {
+            window.location.href = 'login form.html'; 
+        });
+// load data
+let currentUser = { username: localStorage.getItem("currentUser") };
+let data = JSON.parse(localStorage.getItem(`retailData_${currentUser.username}`)) || [];
+// cahrts
+let salesChart,categoryChart,profitChart,predictionChart;
+
+
+// auto refresh
+function renderAll(){
+    const savedUser = localStorage.getItem("currentUser");
+    data = JSON.parse(localStorage.getItem(`retailData_${savedUser}`)) || [];
+
+    data = JSON.parse(localStorage.getItem(`retailData_${currentUser.username}`)) || [];
+    document.getElementById('txFilterBtn').addEventListener('click', ()=> {
+    const from = document.getElementById('txFrom').value;
+    const to = document.getElementById('txTo').value;
+
+    if (!from || !to) return alert("Select both dates");
+
+    const filtered = data.filter(r => r.date >= from && r.date <= to);
+
+    renderDashboard(filtered);
+});
+
+document.getElementById('txClearBtn').addEventListener('click', ()=> {
+    renderDashboard(data);
+});
+
+    function renderDashboard(filteredData) {
+    const rows = filteredData || data;
+
+    //sales overview
+    const byDate = {};
+    rows.forEach(r => {
+        if (!byDate[r.date]) byDate[r.date] = 0;
+        byDate[r.date] += r.sales;
+    });
+    const labels = Object.keys(byDate);
+    const salesData = Object.values(byDate);
+
+    if (salesChart) salesChart.destroy();
+    salesChart = new Chart(document.getElementById('salesChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Daily Sales',
+                data: salesData,
+                backgroundColor: 'rgba(124, 58, 237,0.2)',
+                borderColor: '#7c3aed',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color: '#f1f5f9' } } },
+            scales: {
+                x: { ticks: { color: '#cbd5e1' } },
+                y: { ticks: { color: '#cbd5e1' } }
+            }
+        }
+    });
+
+    // transactions table
+    const tbody = document.querySelector('#txTable tbody');
+    tbody.innerHTML = ""; 
+
+    rows.forEach(r => {
+        const realIndex = data.indexOf(r);
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${r.date}</td>
+            <td>${r.product}</td>
+            <td>${r.category}</td>
+            <td>${r.quantity}</td>
+            <td>₱${r.price.toFixed(2)}</td>
+            <td>₱${r.sales.toFixed(2)}</td>
+            <td>
+                <button class="btn deleteTx" data-index="${realIndex}">
+                    Delete
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    document.querySelectorAll(".deleteTx").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const index = parseInt(btn.dataset.index);
+
+        if (!isNaN(index)) {
+            if (confirm("Are you sure you want to delete this transaction?")) {
+                data.splice(index, 1); 
+                localStorage.setItem(`retailData_${currentUser.username}`, JSON.stringify(data));
+
+                renderAll();
+            }
+        }
+    });
+});
+
+
+    }
+    data.sort((a, b) => new Date(a.date) - new Date(b.date));
+    renderDashboard(data);
+
+    
+    // products table
+    const prodTbody=document.querySelector('#productsTable tbody');prodTbody.innerHTML='';
+    const products={};
+    data.forEach(r=>{if(!products[r.product]) products[r.product]={category:r.category,price:r.price,total:0};products[r.product].total+=r.sales;});
+    Object.entries(products).forEach(([name,p])=>{prodTbody.innerHTML+=`<tr><td>${name}</td><td>${p.category}</td><td>₱${p.price.toFixed(2)}</td><td>₱${p.total.toFixed(2)}</td></tr>`;});
+
+    // key metrics
+    const totalSales=data.reduce((sum,r)=>sum+r.sales,0);
+    const totalProfit=totalSales*0.45;
+    const expenses = totalSales - totalProfit;
+    const profitMargin=(totalSales-expenses)/totalSales*100;
+    document.getElementById('totalSales').textContent=`₱${totalSales.toFixed(2)}`;
+    document.getElementById('totalProfit').textContent=`₱${totalProfit.toFixed(2)}`;
+    document.getElementById('profitMargin').textContent=`${profitMargin}%`;
+
+    // sales chart
+    const byDate={};data.forEach(r=>{if(!byDate[r.date]) byDate[r.date]=0;byDate[r.date]+=r.sales;});
+    const labels=Object.keys(byDate);const salesData=Object.values(byDate);
+    if(salesChart)salesChart.destroy();
+    salesChart=new Chart(document.getElementById('salesChart').getContext('2d'),{type:'line',data:{labels,datasets:[{label:'Daily Sales',data:salesData,backgroundColor:'rgba(124, 58, 237,0.2)',borderColor:'#7c3aed',borderWidth:2,fill:true,tension:0.3}]},options:{responsive:true,plugins:{legend:{labels:{color:'#f1f5f9'}}},scales:{x:{ticks:{color:'#cbd5e1'},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#cbd5e1',callback:v=>'₱'+v.toLocaleString()},grid:{color:'rgba(255,255,255,0.05)'}}}}});
+
+    document.getElementById('dashFilterBtn').addEventListener('click', () => {
+    const from = document.getElementById('dashFrom').value;
+    const to = document.getElementById('dashTo').value;
+
+    if (!from || !to) {
+        alert("Please select both dates.");
+        return;
+    }
+
+    const filtered = data.filter(r => r.date >= from && r.date <= to);
+
+    renderDashboard(filtered);
+});
+
+
+    // category chart
+    const byCat={};data.forEach(r=>{if(!byCat[r.category])byCat[r.category]=0;byCat[r.category]+=r.sales;});
+    if(categoryChart)categoryChart.destroy();
+    categoryChart=new Chart(document.getElementById('categoryChart').getContext('2d'),{type:'pie',data:{labels:Object.keys(byCat),datasets:[{label:'Sales by Category',data:Object.values(byCat),backgroundColor:['#7c3aed','#10b981','#06b6d4','#f59e0b','#ef4444']}]},options:{responsive:true,plugins:{legend:{labels:{color:'#f1f5f9'}}}}});
+
+    // profit chart
+    renderProfitChart(data);
+
+    // prediction chart
+    if(predictionChart)predictionChart.destroy();
+    const predLabels=['Next Month'];const predValues=[totalSales*1.1];
+    predictionChart=new Chart(document.getElementById('predictionChart').getContext('2d'),{type:'bar',data:{labels:predLabels, datasets:[{label:'Predicted Sales',data:predValues,backgroundColor:'#10b981'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{color:'#f1f5f9',callback:v=>'₱'+v.toLocaleString()}}, x: { ticks: { color: '#f1f5f9'} }}}});
+    document.getElementById('predictedExpense').textContent=`₱${(totalSales*0.55).toFixed(2)}`;
+}
+
+
+    // refresh for filter
+    function renderProfitChart(filteredData){
+        const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+        const monthGroups={};
+        filteredData.forEach(r=>{
+            const year=parseInt(r.date.slice(0,4));
+            const monthNum=parseInt(r.date.slice(5,7));
+            const label=`${monthNames[monthNum-1]} ${year}`;
+            if(!monthGroups[label])monthGroups[label]={sales:0,profit:0,expenses:0};
+            monthGroups[label].sales+=r.sales;
+            monthGroups[label].profit+=r.sales*0.45;
+            monthGroups[label].expenses+=r.sales*0.55;
+        });
+        const labels=Object.keys(monthGroups);
+        const totalSalesData=labels.map(l=>monthGroups[l].sales);
+        const grossProfitData=labels.map(l=>monthGroups[l].profit);
+        const expenseData=labels.map(l=>monthGroups[l].expenses);
+        if(profitChart)profitChart.destroy();
+        profitChart=new Chart(document.getElementById('profitChart').getContext('2d'),{type:'bar',data:{labels,datasets:[{label:'Total Sales',data:totalSalesData,backgroundColor:'rgba(124, 58, 237,0.8)',borderColor:'#7c3aed',borderWidth:2},{label:'Gross Profit',data:grossProfitData,backgroundColor:'rgba(16, 185, 129,0.8)',borderColor:'#10b981',borderWidth:2},{label:'Expenses',data:expenseData,backgroundColor:'rgba(6, 182, 212,0.8)',borderColor:'#06b6d4',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#f1f5f9',font:{size:13}},position:'bottom'}},scales:{x:{ticks:{color:'#cbd5e1'},grid:{color:'rgba(255,255,255,0.05)'}},y:{beginAtZero:true,ticks:{color:'#cbd5e1',callback:value=>'₱'+value.toLocaleString()},grid:{color:'rgba(255,255,255,0.05)'}}}}});
+    }
+
+    // add transaction
+    document.getElementById('addTransaction').addEventListener('click',()=>{
+        const date=document.getElementById('inputDate').value;
+        const product=document.getElementById('inputProduct').value;
+        const category=document.getElementById('inputCategory').value;
+        const quantity=parseInt(document.getElementById('inputQuantity').value);
+        const price=parseFloat(document.getElementById('inputPrice').value);
+        if(!date||!product||!category||!quantity||!price)return alert('Please fill all fields.');
+        const sales=quantity*price;
+        data.push({date,product,category,quantity,price,sales});
+        localStorage.setItem(`retailData_${currentUser.username}`, JSON.stringify(data));
+        renderAll();
+        document.getElementById('inputDate').value = '';
+        document.getElementById('inputProduct').value = '';
+        document.getElementById('inputCategory').value = '';
+        document.getElementById('inputQuantity').value = '';
+        document.getElementById('inputPrice').value = '';
+    });
+    // filter
+    document.getElementById('filterRange').addEventListener('click',()=>{
+        const fromMonth=parseInt(document.getElementById('fromMonth').value);
+        const fromYear=parseInt(document.getElementById('fromYear').value);
+        const toMonth=parseInt(document.getElementById('toMonth').value);
+        const toYear=parseInt(document.getElementById('toYear').value);
+        const filteredData=data.filter(r=>{
+        const rYear=parseInt(r.date.slice(0,4));
+        const rMonth=parseInt(r.date.slice(5,7));
+        return (rYear>fromYear||(rYear===fromYear&&rMonth>=fromMonth))&&(rYear<toYear||(rYear===toYear&&rMonth<=toMonth));
+    });
+    renderProfitChart(filteredData);
+});
+
+renderAll();
+</script>
+</body>
+</html>

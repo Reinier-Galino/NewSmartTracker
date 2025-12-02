@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart: Financial Tracker for Retail Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js" >
+    Chart.defaults.responsive = true;
+    Chart.defaults.maintainAspectRatio = false;
+</script>
+<script defer src="script.js"></script>
+</head>
+<style>
+    body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#f1f5f9;height: 900px;line-height:1.6;margin:0;padding:0;}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:white;box-shadow:0 4px 12px rgba(124,58,237,0.3);}
+    .brand-text h1{font-size:18px;font-weight:700;margin-bottom:4px;}
+    .brand-text p{font-size:12px;color:#94a3b8;}
+    .auth-container {display: flex; justify-content: top; align-items: center; height: 100vh; flex-direction: column; gap: 15px;}
+    .auth-form {background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border-radius: 12px; padding: 24px; width: 350px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);}
+    .auth-form h3 {text-align: center; margin-bottom: 20px;}
+    .auth-form .inputField {margin-bottom: 12px;width: 320px;}
+    .auth-form .center-btn {margin-top: 20px;}
+    .auth-tabs {display: flex; gap: 10px; justify-content: center;}
+    .auth-tabs button {background: none; border: none; font-family: 'Inter',sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; cursor: pointer; padding: 10px; border-radius: 8px; transition: all 0.3s;}
+    .auth-tabs button.active {background: rgba(255,255,255,0.1); color: #f1f5f9;}
+    .admin-dashboard {display: grid; grid-template-columns: 1fr 1fr; gap: 24px;}
+    .admin-dashboard .card {max-height: none;}
+    .update-account {display: flex; flex-direction: column; gap: 12px;}
+</style>
+<body>
+<div class="brand">
+<div class="logo">TS</div>
+<div class="brand-text">
+<h1>TrackSmart</h1>
+<p>Retail Financial Tracker</p>
+</div>
+</div>
+<div id="authContainer" class="auth-container">
+    <div class="auth-tabs">
+        <button id="userLoginTab" class="active">User Login</button>
+        <button id="userSignupTab">User Signup</button>
+        <button id="adminLoginTab">Admin Login</button>
+    </div>
+    <div id="userLoginForm" class="auth-form">
+        <h3>User Login</h3>
+        <input type="text" id="userLoginUsername" placeholder="Username" class="inputField">
+        <input type="password" id="userLoginPassword" placeholder="Password" class="inputField">
+        <div class="center-btn">
+            <button class="btn" id="userLoginBtn">Login</button>
+        </div>
+    </div>
+    <div id="userSignupForm" class="auth-form" style="display: none;">
+        <h3>User Signup</h3>
+        <input type="text" id="userSignupUsername" placeholder="Username" class="inputField">
+        <input type="password" id="userSignupPassword" placeholder="Password" class="inputField">
+        <input type="email" id="userSignupEmail" placeholder="Email" class="inputField">
+        <div class="center-btn">
+            <button class="btn" id="userSignupBtn">Signup</button>
+        </div>
+    </div>
+    <div id="adminLoginForm" class="auth-form" style="display: none;">
+        <h3>Admin Login</h3>
+        <input type="text" id="adminLoginUsername" placeholder="Username" class="inputField">
+        <input type="password" id="adminLoginPassword" placeholder="Password" class="inputField">
+        <div class="center-btn">
+            <button class="btn" id="adminLoginBtn">Login</button>
+        </div>
+    </div>
+</div>
+<script>
+    // auth
+let currentUser = null;
+let users = JSON.parse(localStorage.getItem('users')) || [];
+let adminCredentials = {username: 'admin', password: btoa('admin123')};
+
+// auth tabs
+document.getElementById('userLoginTab').addEventListener('click', () => {
+    document.getElementById('userLoginForm').style.display = 'block';
+    document.getElementById('userSignupForm').style.display = 'none';
+    document.getElementById('adminLoginForm').style.display = 'none';
+    document.querySelectorAll('.auth-tabs button').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('userLoginTab').classList.add('active');
+});
+document.getElementById('userSignupTab').addEventListener('click', () => {
+    document.getElementById('userLoginForm').style.display = 'none';
+    document.getElementById('userSignupForm').style.display = 'block';
+    document.getElementById('adminLoginForm').style.display = 'none';
+    document.querySelectorAll('.auth-tabs button').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('userSignupTab').classList.add('active');
+});
+document.getElementById('adminLoginTab').addEventListener('click', () => {
+    document.getElementById('userLoginForm').style.display = 'none';
+    document.getElementById('userSignupForm').style.display = 'none';
+    document.getElementById('adminLoginForm').style.display = 'block';
+    document.querySelectorAll('.auth-tabs button').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('adminLoginTab').classList.add('active');
+});
+
+// User login
+document.getElementById('userLoginBtn').addEventListener('click', () => {
+    const username = document.getElementById('userLoginUsername').value.trim().toLowerCase();       
+    const password = document.getElementById('userLoginPassword').value.trim();
+    const encodedPassword = btoa(password);
+    const user = users.find(u => u.username.toLowerCase() === username && u.password === encodedPassword);  
+    if (user) {
+        currentUser = user;
+        document.getElementById('authContainer').style.display = 'none';
+        window.location.href = 'smarttracker.html';
+        renderAll();
+    } else {
+        alert('Invalid credentials');
+    }
+});
+// User signup
+document.getElementById('userSignupBtn').addEventListener('click', () => {
+    const username = document.getElementById('userSignupUsername').value.trim().toLowerCase();  
+    const password = document.getElementById('userSignupPassword').value.trim();
+    const email = document.getElementById('userSignupEmail').value.trim();
+    if (!username || !password || !email) {
+        alert('Fill all fields');
+        return;
+    }
+    if (users.find(u => u.username.toLowerCase() === username)) {   
+        alert('Username already exists');
+        return;
+    }
+    users.push({ username, password: btoa(password), email });
+    localStorage.setItem('users', JSON.stringify(users));
+    alert('Signup successful');
+    document.getElementById('userSignupTab').click();
+    document.getElementById('userSignupUsername').value = '';
+    document.getElementById('userSignupPassword').value = '';
+    document.getElementById('userSignupEmail').value = '';
+});
+
+// admin login
+document.getElementById('adminLoginBtn').addEventListener('click', () => {
+    const username = document.getElementById('adminLoginUsername').value;
+    const password = document.getElementById('adminLoginPassword').value;
+    if (username === adminCredentials.username && btoa(password) === adminCredentials.password) {
+        document.getElementById('authContainer').style.display = 'none';
+        window.location.href = 'admin.html';
+    } else {
+        alert('Invalid admin credentials');
+    }
+});
+</script>
